@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Circraft</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap');
+:root{color-scheme:dark;--bg:#151a17;--panel:#202923;--line:#3b4940;--text:#edf4ee;--muted:#b7c4ba}
+*{box-sizing:border-box}body{margin:0;padding:22px 12px 40px;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:900px;margin:auto}h1{font-size:clamp(22px,4vw,30px);margin:0 0 4px}.sub{color:var(--muted);margin:0 0 18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:13px 0}
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}.row>*{min-width:0}
+button,.filelabel{color:var(--text);background:#29352d;border:1px solid #536257;border-radius:9px;padding:9px 12px;font:inherit;cursor:pointer}
+button.active{outline:3px solid #e5bd54;border-color:#e5bd54}
+button:disabled{opacity:.45;cursor:not-allowed}
+input[type=number],input[type=text]{background:#17201a;color:var(--text);border:1px solid #536257;border-radius:8px;padding:9px;font:inherit}
+input[type=number]{width:100px}input[type=text]{width:120px}
+input[type=color]{width:42px;height:39px;padding:3px;background:#17201a;border:1px solid #536257;border-radius:8px}
+input[type=file]{display:none}
+.hint{color:var(--muted);font-size:13px}.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.color-chip{display:flex;align-items:center;gap:7px;padding:7px 9px;border:1px solid #536257;border-radius:9px;background:#17201a}
+.color-chip.active{outline:3px solid #e5bd54;border-color:#e5bd54}
+.chip-pick{display:flex;align-items:center;gap:7px;border:0;background:transparent;padding:0;color:var(--text);cursor:pointer}
+.swatch{width:19px;height:19px;border-radius:4px;border:1px solid #ffffff66;display:inline-block;flex:none}
+.remove{padding:1px 6px;border-radius:6px;color:#ffb4a9;background:#3b2422;border-color:#75443d}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.stat{flex:1;min-width:95px;background:#17201a;border:1px solid var(--line);border-radius:9px;padding:8px 10px}.stat strong{display:block;font-size:20px}.stat span{color:var(--muted);font-size:13px}.stat small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.stat-bar{height:6px;background:#0d120f;border-radius:99px;overflow:hidden;margin-top:8px}.stat-bar i{display:block;height:100%;border-radius:99px;min-width:0}.total-stat{border-style:dashed}
+.board-wrap{width:100%;overflow:auto;padding:5px}#board{display:grid;gap:2px;width:min(100%,700px);aspect-ratio:1;margin:auto;touch-action:none;user-select:none}
+.cell{min-width:0;min-height:0;border-radius:2px}.cell.out{pointer-events:none}.cell.in{cursor:crosshair;border:1px solid #172019}.cell.center{outline:2px solid #f4bd38;outline-offset:-2px}
+.actions{display:flex;flex-wrap:wrap;gap:9px}.actions button,.actions .filelabel{flex:1;text-align:center}
+#status{margin-top:9px;color:#cbd8ce;font-size:13px}.palette-presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.preset{width:27px;height:27px;padding:0;border-radius:7px;border:2px solid #ffffff55}
+.field{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+@media(max-width:480px){body{padding:15px 7px 28px}.panel{padding:10px}#board{gap:1px}}
+
+:root{color-scheme:dark;--bg:#211f1e;--panel:#373332;--line:#171615;--text:#f4f0e9;--muted:#c1b9b0;--green:#78b82c;--green-dark:#4e801d;--brown:#65432c}
+*{box-sizing:border-box}body{margin:0;padding:0;background:#211f1e;color:var(--text);font:15px/1.45 "Courier New",monospace;background-image:linear-gradient(135deg,#292625 25%,transparent 25%),linear-gradient(225deg,#292625 25%,transparent 25%);background-size:12px 12px}
+main{max-width:none;margin:0}.topbar{height:92px;background:#302c2a;border-bottom:5px solid #111;display:flex;align-items:center;padding:12px 24px;gap:16px;box-shadow:0 5px 0 #171514}
+.brand-mark{width:58px;height:58px;display:grid;place-items:center;background:#5f9824;border:4px solid #151714;box-shadow:inset 0 0 0 3px #91c94b;color:#17210e;font-size:36px;font-weight:900}
+.brand-copy h1{font-size:clamp(17px,2.1vw,28px);letter-spacing:1px;margin:0;font-weight:900}.brand-copy p{margin:0;color:#bdb6af;font-size:12px;letter-spacing:2px}
+.topbar-status{margin-left:auto;background:#211f1e;border:3px solid #111;padding:10px 15px;font-size:12px;color:#c8e8a7;letter-spacing:1px}.status-dot{display:inline-block;width:10px;height:10px;background:#8bc53f;margin-right:8px}
+.dashboard{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:14px;padding:16px;max-width:1700px;margin:auto;align-items:start}
+.sidebar{background:#2e2a29;border:4px solid #111;min-height:0;padding:14px 10px;box-shadow:inset 0 0 0 2px #514a46}
+.side-label,.eyebrow{font-size:10px;letter-spacing:2px;color:#b9b1aa;font-weight:bold}.side-label{padding:6px 10px 14px}
+.nav-item{display:flex;align-items:center;gap:12px;text-decoration:none;color:#f4f0e9;background:#494341;border:3px solid #171514;box-shadow:inset 0 2px #716966;padding:13px 10px;margin-bottom:10px;font-weight:bold}.nav-item.selected{background:#639c25;box-shadow:inset 0 3px #a6d75a;color:white}.nav-icon{font-size:23px;width:28px;text-align:center}
+.sidebar-note{margin-top:28px;background:#211f1e;border:2px solid #111;padding:12px;font-size:12px;color:#c7beb6}.sidebar-note strong{margin-left:7px;color:#a6d75a;letter-spacing:1px}.sidebar-note p{margin:8px 0 0}.note-icon{color:#9aca51}
+.workspace{min-width:0}.welcome-strip{min-height:112px;background:linear-gradient(105deg,#5e3f2b,#795637 60%,#3c5424);border:4px solid #111;box-shadow:inset 0 0 0 2px #8a694c;padding:17px 20px;display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;position:relative;overflow:hidden}.welcome-strip:after{content:"";position:absolute;right:10%;bottom:-30px;width:150px;height:85px;background:#6a9c2a;box-shadow:0 -22px #4e7b20;opacity:.55;transform:skewX(-20deg)}.welcome-strip h2{font-size:clamp(21px,2.4vw,32px);margin:3px 0}.welcome-strip p{margin:0;color:#ddd0c2;font-size:12px}.world-chip{z-index:1;background:#292321;border:3px solid #111;padding:8px 12px;font-size:11px;display:flex;gap:10px;align-items:center}.world-chip strong{color:#a7d34b;font-size:20px}
+.panel{background:#393433;border:4px solid #111;border-radius:0;padding:14px;margin:0 0 13px;box-shadow:inset 0 0 0 2px #5c5350}
+.section-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.section-heading h3,.rail-heading h3{font-size:19px;margin:2px 0 0}.canvas-tag{font-size:10px;letter-spacing:1px;color:#d1c7bf;background:#242120;border:2px solid #111;padding:6px 9px}
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}.row>*{min-width:0}
+button,.filelabel{color:var(--text);background:#514a47;border:3px solid #171514;border-radius:0;padding:9px 12px;font:inherit;cursor:pointer;box-shadow:inset 0 2px #756b66}
+button.active{outline:2px solid #a8d75b;border-color:#a8d75b;background:#5c8f27}
+button:disabled{opacity:.45;cursor:not-allowed}
+input[type=number],input[type=text]{background:#211f1e;color:var(--text);border:2px solid #151413;border-radius:0;padding:9px;font:inherit}
+input[type=number]{width:100px}input[type=text]{width:120px}input[type=color]{width:42px;height:39px;padding:3px;background:#211f1e;border:2px solid #151413;border-radius:0}
+input[type=file]{display:none}.hint{color:var(--muted);font-size:12px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.color-chip{display:flex;align-items:center;gap:7px;padding:7px 9px;border:2px solid #171514;border-radius:0;background:#242120}
+.color-chip.active{outline:2px solid #a8d75b;border-color:#a8d75b}
+.chip-pick{display:flex;align-items:center;gap:7px;border:0;background:transparent;padding:0;color:var(--text);cursor:pointer;box-shadow:none}
+.swatch{width:19px;height:19px;border:1px solid #ffffff66;display:inline-block;flex:none}
+.remove{padding:1px 6px;color:#ffb4a9;background:#3b2422;border-color:#75443d}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.stat{flex:1;min-width:95px;background:#242120;border:2px solid #171514;border-radius:0;padding:8px 10px}.stat strong{display:block;font-size:20px}.stat span{color:var(--muted);font-size:13px}.stat small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.stat-bar{height:6px;background:#0d0c0c;overflow:hidden;margin-top:8px}.stat-bar i{display:block;height:100%}.total-stat{border-style:dashed}
+.board-panel{background:#302c2a}.board-wrap{width:100%;overflow:auto;padding:10px;background:#211f1e;border:3px solid #111}#board{display:grid;gap:2px;width:min(100%,650px);aspect-ratio:1;margin:auto;touch-action:none;user-select:none}
+.cell{min-width:0;min-height:0;border-radius:0}.cell.empty{background:repeating-conic-gradient(#3b3734 0% 25%,#282523 0% 50%) 50%/8px 8px!important;border:1px dashed #8a8179!important;opacity:.8}.cell.out{pointer-events:none}.cell.in{cursor:crosshair;border:1px solid #172019}.cell.center{outline:2px solid #f4bd38;outline-offset:-2px}
+.actions{display:flex;flex-wrap:wrap;gap:9px}.actions button,.actions .filelabel{flex:1;text-align:center}
+#status{margin-top:9px;color:#d5e9b8;font-size:12px}.palette-presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.preset{width:27px;height:27px;padding:0;border:2px solid #ffffff55}
+.field{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.right-rail{display:grid;gap:13px}.rail-card{background:#393433;border:4px solid #111;box-shadow:inset 0 0 0 2px #5c5350;padding:13px}.rail-heading{display:flex;align-items:center;gap:10px;border-bottom:2px solid #171514;padding-bottom:10px;margin-bottom:8px}.rail-icon{font-size:24px;color:#a8d75b}.rail-heading h3{font-size:17px}.spec-row{display:flex;justify-content:space-between;gap:8px;padding:9px 2px;border-bottom:1px solid #5a514e;font-size:12px}.spec-row strong{color:#fff}.rail-stats{display:grid;gap:7px}.rail-stat{display:flex;align-items:center;gap:8px;background:#242120;border:2px solid #171514;padding:7px;font-size:12px}.rail-swatch{width:13px;height:13px;flex:none;border:1px solid #ffffff66}.rail-stat strong{margin-left:auto}.rail-action{width:100%;margin:5px 0;text-align:left}.rail-footnote{font-size:10px;color:#b9b1aa;margin:8px 0 0}
+@media(max-width:1100px){.dashboard{grid-template-columns:minmax(0,1fr) 260px}.right-rail{grid-column:auto;grid-template-columns:1fr}.right-rail .rail-card:last-child{grid-column:auto}}
+@media(max-width:700px){.topbar{height:auto;padding:12px}.topbar-status{display:none}.dashboard{display:flex;flex-direction:column;padding:9px}.sidebar{min-height:0;width:100%;display:flex;flex-wrap:wrap;gap:6px;padding:8px}.side-label,.sidebar-note{display:none}.nav-item{flex:1;min-width:135px;margin:0;padding:9px;font-size:12px}.workspace,.right-rail{width:100%}.right-rail{display:grid;grid-template-columns:1fr}.welcome-strip{min-height:100px}.panel{padding:10px}#board{gap:1px}}
+
+
+/* Compact single-page layout */
+body{overflow-x:hidden}
+.topbar{height:76px;padding:9px 18px}
+.brand-mark{width:48px;height:48px;font-size:29px}
+.dashboard{gap:10px;padding:10px}
+.sidebar{padding:9px 7px}
+.nav-item{padding:9px 8px;margin-bottom:7px}
+.sidebar-note{margin-top:16px;padding:9px}
+.panel{padding:10px;margin-bottom:10px}
+.right-rail{gap:10px}
+.rail-card{padding:10px}
+.welcome-strip{display:none}
+.board-wrap{overflow-x:auto;overflow-y:visible}
+@media(max-width:1100px){.dashboard{grid-template-columns:minmax(0,1fr) 260px}}
+@media(max-width:700px){.topbar{height:auto;padding:9px}.dashboard{display:flex;flex-direction:column;padding:7px;gap:8px}.workspace,.right-rail{width:100%}.right-rail{display:grid;grid-template-columns:1fr}}
+
+
+/* Circraft pixel typography */
+:root{--ui-font:'Silkscreen','Courier New',monospace;--display-font:'Press Start 2P','Silkscreen',monospace}
+body{font-family:var(--ui-font)}
+button,.filelabel,input,textarea,select{font-family:var(--ui-font)}
+.brand-copy h1{font-family:var(--display-font);font-size:clamp(12px,1.55vw,19px);letter-spacing:0;line-height:1.6}
+.brand-copy p,.eyebrow,.canvas-tag,.topbar-status{font-family:var(--ui-font)}
+h2,h3,.rail-heading h3,.section-heading h3{font-family:var(--ui-font)}
+
+
+.layer-toolbar{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.layer-tabs{display:flex;gap:7px;flex:1;flex-wrap:wrap;min-width:180px}
+.layer-tab{display:flex;align-items:center;gap:8px;background:#242120;border:2px solid #171514;padding:7px 10px;cursor:pointer;color:var(--text);font:inherit}
+.layer-tab.active{border-color:#a8d75b;box-shadow:inset 0 0 0 1px #a8d75b;background:#4b6f2b}
+.layer-tab small{color:#c5bdb5;font-size:10px}
+.layer-actions{display:flex;gap:6px;flex-wrap:wrap}
+.layer-actions button{padding:7px 9px;font-size:12px}
+.mockup-stage{background:#211f1e;border:3px solid #111;min-height:260px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:10px}
+#mockupCanvas{display:block;width:100%;max-width:760px;height:360px}
+@media(max-width:700px){#mockupCanvas{height:280px}.layer-actions{width:100%}.layer-actions button{flex:1}}
+
+
+.app-tabs{display:flex;gap:0;padding:12px 16px 0;max-width:1700px;margin:auto}
+.app-tab{min-width:150px;font-weight:bold;letter-spacing:1px}
+.app-tab.active{background:#639c25;border-color:#a8d75b}
+#calculatorView{display:none;max-width:1100px;margin:14px auto;padding:0 16px 30px}
+body.calculator-mode .dashboard{display:none}
+body.calculator-mode #calculatorView{display:block}
+.calc-layout{display:grid;grid-template-columns:minmax(240px,.8fr) minmax(0,1.4fr);gap:14px;align-items:start}
+.calc-checklist{display:grid;gap:8px;margin-top:12px}
+.calc-layer{display:flex;align-items:center;gap:10px;padding:10px;background:#242120;border:2px solid #171514}
+.calc-layer input{width:18px;height:18px;accent-color:#8bc53f}
+.calc-layer span{flex:1}.calc-layer small{color:var(--muted)}
+.calc-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}
+.calc-result{background:#242120;border:2px solid #171514;padding:11px;min-width:0}
+.calc-row-check{display:flex;align-items:center;gap:10px;background:#242120;border:2px solid #171514;padding:9px 11px;min-width:0;cursor:pointer}.calc-row-check input{width:18px;height:18px;accent-color:#8bc53f;flex:none}.calc-row-check span{font-size:11px;opacity:.85}.calc-row-check strong{margin-left:auto;font-size:20px}.calc-row-check:has(input:checked){border-color:#a8d75b;background:#303c27}
+.calc-result strong{display:block;font-size:22px}.calc-result small{color:var(--muted)}
+.calc-total{border-color:#a8d75b}.calc-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+@media(max-width:650px){.calc-layout{grid-template-columns:1fr}#calculatorView{padding:0 9px 24px}.app-tabs{padding:9px 9px 0}}
+</style>
+</head>
+<body>
+<main>
+<header class="topbar">
+  <div class="brand-mark">▦</div>
+  <div class="brand-copy"><h1>CIRCRAFT</h1><p>BLOCK-BY-BLOCK BUILDING TOOL</p></div>
+</header>
+<nav class="app-tabs" aria-label="Circraft sections">
+  <button id="builderTab" class="app-tab active" type="button">▦ BUILDER</button>
+  <button id="calculatorTab" class="app-tab" type="button">▤ CALCULATOR</button>
+</nav>
+<section id="calculatorView">
+  <div class="panel">
+    <div class="section-heading"><div><span class="eyebrow">STANDALONE CIRCLE CALCULATOR</span><h3>Circle Row Calculator</h3></div><span class="canvas-tag">ONE CIRCLE AT A TIME</span></div>
+    <p class="hint">This calculator is independent of the Builder. Enter a circle diameter to get the number of blocks in each row.</p>
+    <div class="row" style="margin-top:12px"><label for="calcDiameter"><strong>Circle diameter</strong></label><input id="calcDiameter" type="number" min="3" max="101" value="10"><span class="hint">3–101 blocks</span><button id="calcRecalculate" type="button">Calculate</button></div>
+  </div>
+  <section class="panel">
+    <div class="section-heading"><div><span class="eyebrow">CIRCLE ROW BREAKDOWN</span><h3>Blocks per row</h3></div><span class="canvas-tag" id="calcCircleSize">10 × 10</span></div>
+    <div class="calc-toolbar"><button id="calcSelectAll" type="button">Select all rows</button><button id="calcSelectNone" type="button">Clear rows</button></div><div id="calcTotals" class="calc-results"></div><div class="stats" id="calcSummary"></div>
+    <p id="calcNote" class="hint" style="margin-top:12px">Each row is counted independently from the circle shape. Builder layers and painted blocks do not affect this calculation.</p>
+  </section>
+</section>
+<div class="dashboard">
+
+<div class="workspace">
+
+<section class="panel color-panel" id="colors">
+  <div class="row">
+    <label for="diameter"><strong>Diameter (blocks)</strong></label>
+    <input id="diameter" type="number" min="3" max="101" value="31">
+    <button id="resize">Apply size</button><span class="hint">3–101 blocks</span>
+  </div>
+  <div style="margin-top:15px"><strong>Color palette</strong> <span class="hint" id="paletteCount"></span></div>
+  <div id="colorTools" class="tools"></div>
+  <div class="field">
+    <input id="newName" type="text" maxlength="18" placeholder="Color name" aria-label="New color name">
+    <input id="newHex" type="text" value="#6aa56a" maxlength="7" placeholder="#RRGGBB" aria-label="Hex color">
+    <input id="newPicker" type="color" value="#6aa56a" aria-label="Choose color">
+    <button id="addColor">Add color</button>
+  </div>
+  <div class="palette-presets" id="presets" aria-label="Preset colors"></div>
+  <p class="hint">Select a color to paint. Add colors with a name and HEX value, use the color picker, or tap a preset. Maximum 10 colors. Rename colors with the pencil button. Removing a color changes its blocks to the default color (Green).</p>
+  <div class="stats" id="stats"></div>
+</section>
+
+<section class="panel layers-panel" id="layers">
+  <div class="section-heading"><div><span class="eyebrow">BUILD HEIGHT</span><h3>Layers</h3></div><span class="canvas-tag" id="layerIndicator">LAYER 01</span></div>
+  <div class="layer-toolbar">
+    <div id="layerTabs" class="layer-tabs"></div>
+    <div class="layer-actions">
+      <button id="addLayer">＋ Add layer</button>
+      <button id="duplicateLayer">Duplicate</button>
+      <button id="renameLayer">Rename</button>
+      <button id="removeLayer">Remove</button>
+    </div>
+  </div>
+  <p class="hint">Each layer has its own top-view layout. Select a layer to edit it; the mockup updates as you build upward.</p>
+</section>
+
+<section class="panel board-panel" id="tools">
+  <div class="section-heading"><div><span class="eyebrow">CANVAS</span><h3>Island Layout</h3></div><span class="canvas-tag">TOP VIEW · GRID</span></div>
+  <div class="row" style="justify-content:space-between;margin-bottom:9px">
+    <strong>Tools</strong>
+    <span class="hint">Left-drag: use selected tool · Right-drag: empty space · Bucket: flood-fill</span>
+  </div>
+  <div class="row">
+    <button id="paintTool" class="active">Paint</button>
+    <button id="bucketTool">Paint bucket</button>
+    <button id="eraseTool">Reset color</button>
+    <button id="emptyTool">Empty space</button>
+    <button id="emptyBucketTool">Empty bucket</button>
+  </div>
+  <div class="board-wrap" style="margin-top:10px"><div id="board" aria-label="Circle block grid"></div></div>
+  <p class="hint">Paint bucket fills a connected region with the selected color. <b>Empty bucket</b> turns the connected region you click into empty space. Empty space tool works cell by cell; right-click and drag also creates empty spaces. Reset color restores the default color. The gold outline marks the center block(s).</p>
+</section>
+
+<section class="panel mockup-panel" id="mockup">
+  <div class="section-heading"><div><span class="eyebrow">3D PREVIEW</span><h3>Island Mockup</h3></div><span class="canvas-tag">ISOMETRIC</span></div>
+  <div class="mockup-stage"><canvas id="mockupCanvas" aria-label="Isometric stacked island preview"></canvas></div>
+  <p class="hint">Preview of all layers stacked from bottom to top. Switch layers or paint blocks to update the mockup.</p>
+</section>
+
+<section class="panel export-panel" id="exports">
+  <div class="section-heading"><div><span class="eyebrow">FILE MANAGEMENT</span><h3>Save your layout</h3></div></div>
+  <div class="actions">
+    <button id="reset">Reset colors</button>
+    <button id="copy">Copy layout (JSON)</button>
+    <button id="download">Export layout</button>
+    <label class="filelabel" for="importFile">Import layout</label>
+    <input id="importFile" type="file" accept=".txt,.json,text/plain,application/json">
+  </div>
+  <div id="status" role="status">New 31 × 31 circle ready. Add colors or start painting.</div>
+  <details style="margin-top:12px">
+    <summary style="cursor:pointer">Paste layout text or JSON</summary>
+    <textarea id="pasteImport" rows="5" style="width:100%;margin-top:9px;background:#17201a;color:var(--text);border:1px solid #536257;border-radius:8px;padding:10px;font:13px ui-monospace,monospace" placeholder="Paste a previous TXT layout or JSON export..."></textarea>
+    <button id="pasteButton" style="margin-top:8px">Import pasted layout</button>
+  </details>
+</section>
+</div>
+<aside class="right-rail">
+  <section class="rail-card">
+    <div class="rail-heading"><span class="rail-icon">◈</span><h3>Island Specs</h3></div>
+    <div class="spec-row"><span>Diameter</span><strong id="railDiameter">31 blocks</strong></div>
+    <div class="spec-row"><span>Grid size</span><strong id="railGrid">31 × 31</strong></div>
+    <div class="spec-row"><span>Build area</span><strong id="railArea">— blocks</strong></div>
+  </section>
+  <section class="rail-card">
+    <div class="rail-heading"><span class="rail-icon">▥</span><h3>Material Summary</h3></div>
+    <div id="railStats" class="rail-stats"></div>
+  </section>
+  <section class="rail-card">
+    <div class="rail-heading"><span class="rail-icon">✦</span><h3>Quick Actions</h3></div>
+    <button class="rail-action" id="railReset">↺ Reset island</button>
+    <button class="rail-action" id="railExport">⇩ Export JSON</button>
+    <p class="rail-footnote">Your layout stays in this browser until exported.</p>
+  </section>
+</aside>
+</div>
+</main>
+<script>
+(() => {
+  const DEFAULT_PALETTE=[
+    {id:'green',name:'Green',hex:'#39834a'},
+    {id:'brown',name:'Brown',hex:'#96613c'},
+    {id:'white',name:'White',hex:'#f1f0e9'}
+  ];
+  const presets=[
+    ['Red','#d94b45'],['Orange','#e58b35'],['Yellow','#e8c547'],['Lime','#91bd45'],
+    ['Forest','#245b3b'],['Teal','#329b91'],['Cyan','#55b9cf'],['Blue','#4169c9'],
+    ['Purple','#8756b5'],['Pink','#e58bb4'],['Black','#242424'],['Gray','#858b8d'],
+    ['Sand','#d7bd87'],['Stone','#969696'],['Dark oak','#65432c'],['Light blue','#91bddd']
+  ];
+  let palette=DEFAULT_PALETTE.map(c=>({...c}));
+  let diameter=31,selected='green',tool='paint',pointerMode=null,paintedCells=[],gridRows=[];
+  let layers=[{id:'layer-1',name:'Base',matrix:null}],activeLayer=0;
+  const board=document.getElementById('board'),diameterInput=document.getElementById('diameter');
+  const status=document.getElementById('status'),colorTools=document.getElementById('colorTools');
+  const byId=id=>document.getElementById(id);
+  const hexOK=v=>/^#[0-9a-fA-F]{6}$/.test(v);
+  const colorById=id=>palette.find(c=>c.id===id);
+  const defaultId=()=>palette[0]?.id||'green';
+  function inCircle(x,y,n){const c=(n-1)/2,r=n/2;return (x-c)**2+(y-c)**2<=r*r;}
+  function blankMatrix(n){return Array.from({length:n},()=>Array(n).fill(null));}
+  function saveActiveLayer(){if(layers[activeLayer])layers[activeLayer].matrix=currentMatrix();}
+  function renderLayers(){
+    const wrap=byId('layerTabs');wrap.innerHTML='';
+    layers.forEach((layer,index)=>{
+      const b=document.createElement('button');b.type='button';b.className='layer-tab'+(index===activeLayer?' active':'');
+      const name=document.createElement('strong');name.textContent=layer.name;
+      const num=document.createElement('small');num.textContent=String(index+1).padStart(2,'0');
+      b.append(num,name);b.addEventListener('click',()=>switchLayer(index));wrap.append(b);
+    });
+    byId('layerIndicator').textContent=`LAYER ${String(activeLayer+1).padStart(2,'0')} / ${String(layers.length).padStart(2,'0')}`;
+    byId('removeLayer').disabled=layers.length<=1;
+    drawMockup();if(document.body.classList.contains('calculator-mode'))renderCalculator();
+  }
+  function switchLayer(index){
+    if(index===activeLayer||!layers[index])return;
+    saveActiveLayer();activeLayer=index;build(diameter,layers[index].matrix);renderLayers();status.textContent=`Editing ${layers[index].name}.`;
+  }
+  function addLayer(){
+    saveActiveLayer();
+    const layer={id:'layer-'+Date.now().toString(36),name:`Layer ${layers.length+1}`,matrix:null};
+    layers.push(layer);activeLayer=layers.length-1;build(diameter,null);renderLayers();status.textContent=`Added ${layer.name}.`;
+  }
+  function duplicateLayer(){
+    saveActiveLayer();
+    const source=layers[activeLayer];
+    const matrix=(source.matrix||blankMatrix(diameter)).map(row=>row.slice());
+    const baseName=`${source.name} Copy`;
+    let name=baseName,suffix=2;
+    while(layers.some(layer=>layer.name.toLowerCase()===name.toLowerCase()))name=`${baseName} ${suffix++}`;
+    const duplicate={id:'layer-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6),name,matrix};
+    layers.splice(activeLayer+1,0,duplicate);
+    activeLayer++;
+    build(diameter,duplicate.matrix);renderLayers();
+    status.textContent=`Duplicated ${source.name} as ${duplicate.name}.`;
+  }
+  function renameLayer(){
+    const current=layers[activeLayer],name=prompt('Name this layer:',current.name);
+    if(name&&name.trim()){current.name=name.trim().slice(0,24);renderLayers();status.textContent='Layer renamed.';}
+  }
+  function removeLayer(){
+    if(layers.length<=1)return;
+    const removed=layers[activeLayer].name;
+    layers.splice(activeLayer,1);activeLayer=Math.max(0,activeLayer-1);
+    build(diameter,layers[activeLayer].matrix);renderLayers();status.textContent=`Removed ${removed}.`;
+  }
+  function drawMockup(){
+    const canvas=byId('mockupCanvas');if(!canvas)return;
+    const rect=canvas.getBoundingClientRect(),w=Math.max(320,Math.floor(rect.width||640)),h=Math.max(220,Math.floor(rect.height||360));
+    const dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=w*dpr;canvas.height=h*dpr;
+    const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+    const n=diameter,cellW=Math.min(13,(w-60)/(n*2)),cellH=cellW*.5,thick=Math.max(3,Math.min(9,cellW*.65));
+    const maxStack=Math.max(1,layers.length),totalH=n*cellH+maxStack*thick+30;
+    const ox=w/2,oy=Math.max(18,(h-totalH)/2)+maxStack*thick+8;
+    const getHex=(id)=>colorById(id)?.hex||colorById(defaultId())?.hex||'#39834a';
+    const shade=(hex,factor)=>{
+      const v=parseInt(hex.slice(1),16),r=Math.max(0,Math.min(255,((v>>16)&255)*factor)),g=Math.max(0,Math.min(255,((v>>8)&255)*factor)),b=Math.max(0,Math.min(255,(v&255)*factor));
+      return `rgb(${r|0},${g|0},${b|0})`;
+    };
+    // Draw each layer from back to front; each block is an isometric top with exposed side faces.
+    layers.forEach((layer,z)=>{
+      const matrix=layer.matrix||Array.from({length:n},()=>Array(n).fill(defaultId()));
+      const zoff=z*thick;
+      for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+        if(!inCircle(x,y,n))continue;
+        const cellId=matrix[y]?.[x];if(layer.matrix&&cellId===null)continue;
+        const hex=getHex(cellId||defaultId());
+        const px=ox+(x-y)*cellW/2,py=oy+(x+y)*cellH/2-zoff;
+        const top=py;
+        // Side faces are visible along the front and right edges of the island.
+        if(y===n-1||!inCircle(x,y+1,n)||matrix[y+1]?.[x]===null){
+          ctx.fillStyle=shade(hex,.52);ctx.beginPath();ctx.moveTo(px,top);ctx.lineTo(px+cellW/2,top+cellH);ctx.lineTo(px+cellW/2,top+cellH+thick);ctx.lineTo(px,top+thick);ctx.closePath();ctx.fill();
+        }
+        if(x===n-1||!inCircle(x+1,y,n)||matrix[y]?.[x+1]===null){
+          ctx.fillStyle=shade(hex,.68);ctx.beginPath();ctx.moveTo(px,top);ctx.lineTo(px+cellW/2,top+cellH);ctx.lineTo(px+cellW/2,top+cellH+thick);ctx.lineTo(px,top+thick);ctx.closePath();ctx.fill();
+        }
+        ctx.fillStyle=hex;ctx.beginPath();ctx.moveTo(px,top);ctx.lineTo(px+cellW/2,top+cellH);ctx.lineTo(px,top+cellH*2);ctx.lineTo(px-cellW/2,top+cellH);ctx.closePath();ctx.fill();
+        ctx.strokeStyle='#171514';ctx.lineWidth=.45;ctx.stroke();
+      }
+    });
+    ctx.fillStyle='#c9c0b7';ctx.font='11px Silkscreen, monospace';ctx.textAlign='center';ctx.fillText(`${layers.length} LAYER${layers.length===1?'':'S'} · ${n} × ${n}`,w/2,h-8);
+  }
+  function renderPalette(){
+    colorTools.innerHTML='';
+    palette.forEach(c=>{
+      const chip=document.createElement('div');chip.className='color-chip'+(selected===c.id?' active':'');
+      const pick=document.createElement('button');pick.className='chip-pick';pick.type='button';
+      const sw=document.createElement('span');sw.className='swatch';sw.style.background=c.hex;
+      const label=document.createElement('span');label.textContent=c.name;
+      pick.append(sw,label);pick.title=`Select ${c.name} (${c.hex})`;
+      pick.addEventListener('click',()=>{selected=c.id;tool='paint';syncTools();renderPalette();});
+      chip.append(pick);
+      const rename=document.createElement('button');rename.type='button';rename.textContent='✎';rename.title=`Rename ${c.name}`;rename.addEventListener('click',()=>renameColor(c.id));chip.append(rename);
+      const remove=document.createElement('button');remove.className='remove';remove.type='button';remove.textContent='×';remove.title=`Remove ${c.name}`;
+      remove.disabled=palette.length<=1;
+      remove.addEventListener('click',()=>removeColor(c.id));chip.append(remove);colorTools.append(chip);
+    });
+    byId('paletteCount').textContent=`${palette.length}/10 colors`;
+    renderStats();
+  }
+  function syncTools(){
+    byId('paintTool').classList.toggle('active',tool==='paint');
+    byId('bucketTool').classList.toggle('active',tool==='bucket');
+    byId('eraseTool').classList.toggle('active',tool==='erase');
+    byId('emptyTool').classList.toggle('active',tool==='empty');
+    byId('emptyBucketTool').classList.toggle('active',tool==='emptyBucket');
+  }
+  function renderPresets(){
+    const wrap=byId('presets');wrap.innerHTML='';
+    presets.forEach(([name,hex])=>{
+      const b=document.createElement('button');b.className='preset';b.style.background=hex;b.title=`Add ${name} ${hex}`;
+      b.addEventListener('click',()=>addColor(name,hex));wrap.append(b);
+    });
+  }
+  function addColor(name,hex){
+    name=(name||'').trim()||`Color ${palette.length+1}`;
+    if(!hexOK(hex)){status.textContent='Enter a valid HEX color such as #2E8B57.';return;}
+    if(palette.length>=10){status.textContent='You already have the maximum of 10 colors.';return;}
+    let id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    palette.push({id,name:name.slice(0,18),hex:hex.toLowerCase()});selected=id;
+    byId('newName').value='';tool='paint';syncTools();renderPalette();status.textContent=`Added ${name}.`;
+  }
+  function renameColor(id){
+    const color=colorById(id);if(!color)return;
+    const name=prompt('Rename this color:',color.name);
+    if(name&&name.trim()){color.name=name.trim().slice(0,18);renderPalette();status.textContent=`Color renamed to ${color.name}.`;}
+  }
+  function removeColor(id){
+    if(palette.length<=1)return;
+    const fallback=defaultId();
+    palette=palette.filter(c=>c.id!==id);
+    paintedCells.forEach(el=>{if(el.dataset.color===id)setCellColor(el,fallback);});
+    if(selected===id)selected=fallback;
+    renderPalette();updateCounts();status.textContent='Color removed. Its blocks were changed to the default color.';
+  }
+  function setCellColor(el,id){
+    const c=colorById(id)||colorById(defaultId());el.classList.remove('empty');el.dataset.color=c.id;el.style.backgroundColor=c.hex;
+  }
+  function setCellEmpty(el){el.dataset.color='__empty__';el.classList.add('empty');el.style.backgroundColor='';}
+  function build(n,matrix=null){
+    diameter=n;diameterInput.value=n;board.innerHTML='';paintedCells=[];gridRows=[];
+    board.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;
+    const center=(n-1)/2,def=defaultId();
+    for(let y=0;y<n;y++){
+      const row=[];
+      for(let x=0;x<n;x++){
+        const el=document.createElement('div');el.className='cell';
+        if(inCircle(x,y,n)){
+          el.classList.add('in');
+          if((n%2===1&&x===center&&y===center)||(n%2===0&&(x===n/2-1||x===n/2)&&(y===n/2-1||y===n/2)))el.classList.add('center');
+          const hasSavedMatrix=Array.isArray(matrix);const imported=matrix?.[y]?.[x];
+          if(hasSavedMatrix&&imported===null)setCellEmpty(el);else setCellColor(el,colorById(imported)?imported:def);
+          el.dataset.x=x;el.dataset.y=y;
+          el.addEventListener('pointerdown',e=>{
+            e.preventDefault();if(e.button===2){pointerMode='erase';eraseCell(el);return;}
+            if(e.button!==0)return;
+            if(tool==='bucket'){bucketFill(el);return;}
+            if(tool==='emptyBucket'){emptyBucketFill(el);return;}
+            pointerMode=tool==='erase'?'erase':tool==='empty'?'empty':'paint';applyTool(el);
+          });
+          el.addEventListener('pointerenter',e=>{if(pointerMode)applyTool(el);});
+          paintedCells.push(el);
+        }else el.classList.add('out');
+        row.push(el);board.append(el);
+      }
+      gridRows.push(row);
+    }
+    updateCounts();
+  }
+  function applyTool(el){
+    if(pointerMode==='erase')setCellColor(el,defaultId());
+    else if(pointerMode==='empty')setCellEmpty(el);
+    else if(pointerMode==='paint')setCellColor(el,selected);
+    updateCounts();
+  }
+  function eraseCell(el){setCellEmpty(el);updateCounts();}
+  function floodRegion(start,paintEmpty=false){
+    const target=start.dataset.color,replacement=paintEmpty?'__empty__':selected;
+    if(target===replacement)return;
+    const sx=Number(start.dataset.x),sy=Number(start.dataset.y),stack=[[sx,sy]],seen=new Set();let changed=0;
+    while(stack.length){
+      const [x,y]=stack.pop(),key=x+','+y;if(seen.has(key))continue;seen.add(key);
+      const el=gridRows[y]?.[x];if(!el||!el.classList.contains('in')||el.dataset.color!==target)continue;
+      if(paintEmpty)setCellEmpty(el);else setCellColor(el,replacement);changed++;
+      stack.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);
+    }
+    updateCounts();
+    status.textContent=paintEmpty?`Emptied ${changed} connected blocks.`:`Paint bucket filled ${changed} connected blocks.`;
+  }
+  function bucketFill(start){floodRegion(start,false);}
+  function emptyBucketFill(start){floodRegion(start,true);}
+  document.addEventListener('pointerup',()=>pointerMode=null);
+  document.addEventListener('pointercancel',()=>pointerMode=null);
+  board.addEventListener('contextmenu',e=>e.preventDefault());
+  byId('paintTool').addEventListener('click',()=>{tool='paint';syncTools();});
+  byId('bucketTool').addEventListener('click',()=>{tool='bucket';syncTools();});
+  byId('eraseTool').addEventListener('click',()=>{tool='erase';syncTools();});
+  byId('emptyTool').addEventListener('click',()=>{tool='empty';syncTools();});
+  byId('emptyBucketTool').addEventListener('click',()=>{tool='emptyBucket';syncTools();});
+  function renderStats(){
+    const stats=byId('stats');stats.innerHTML='';
+    const rail=byId('railStats');if(rail){rail.innerHTML='';palette.forEach(c=>{const count=paintedCells.filter(el=>el.dataset.color===c.id).length;const item=document.createElement('div');item.className='rail-stat';const sw=document.createElement('i');sw.className='rail-swatch';sw.style.background=c.hex;const name=document.createElement('span');name.textContent=c.name;const value=document.createElement('strong');value.textContent=count.toLocaleString();item.append(sw,name,value);rail.append(item);});}
+    if(byId('railDiameter')){byId('railDiameter').textContent=diameter+' blocks';byId('railGrid').textContent=diameter+' × '+diameter;byId('railArea').textContent=paintedCells.filter(el=>el.dataset.color!=='__empty__').length.toLocaleString()+' blocks';}
+    const totalBlocks=paintedCells.filter(el=>el.dataset.color!=='__empty__').length;
+    const emptyCount=paintedCells.length-totalBlocks;
+    palette.forEach(c=>{
+      const count=paintedCells.filter(el=>el.dataset.color===c.id).length;
+      const share=totalBlocks ? (count/totalBlocks*100).toFixed(1) : '0.0';
+      const box=document.createElement('div');box.className='stat';
+      const strong=document.createElement('strong');strong.textContent=count.toLocaleString();
+      const label=document.createElement('span');label.className='stat-label';label.textContent=c.name;
+      const detail=document.createElement('small');detail.className='stat-detail';
+      detail.textContent=`${share}% of circle · ${c.hex.toUpperCase()}`;
+      const bar=document.createElement('div');bar.className='stat-bar';
+      const fill=document.createElement('i');fill.style.width=`${share}%`;fill.style.backgroundColor=c.hex;bar.append(fill);
+      box.append(strong,label,detail,bar);stats.append(box);
+    });
+    const empty=document.createElement('div');empty.className='stat';const emptyStrong=document.createElement('strong');emptyStrong.textContent=emptyCount.toLocaleString();const emptyLabel=document.createElement('span');emptyLabel.textContent='Empty spaces';const emptyDetail=document.createElement('small');emptyDetail.textContent='No block placed';empty.append(emptyStrong,emptyLabel,emptyDetail);stats.append(empty);
+    const total=document.createElement('div');total.className='stat total-stat';
+    const strong=document.createElement('strong');strong.textContent=paintedCells.length.toLocaleString();
+    const span=document.createElement('span');span.textContent='Total circle spaces';
+    const detail=document.createElement('small');detail.className='stat-detail';detail.textContent=`${diameter} × ${diameter} grid`;
+    total.append(strong,span,detail);stats.append(total);
+  }
+  function updateCounts(){renderStats();saveActiveLayer();drawMockup();if(document.body.classList.contains('calculator-mode'))renderCalculator();}
+  function currentMatrix(){return gridRows.map(row=>row.map(el=>el.classList.contains('in')?(el.dataset.color==='__empty__'?null:el.dataset.color):null));}
+  function exportJSON(){saveActiveLayer();return JSON.stringify({format:'circraft',version:4,diameter,palette,layers:layers.map(l=>({name:l.name,colors:l.matrix||blankMatrix(diameter)})),activeLayer},null,2);}
+  function applyMatrix(matrix,n,newPalette=null){
+    if(newPalette){
+      const clean=newPalette.filter(c=>c&&typeof c.id==='string'&&typeof c.name==='string'&&hexOK(c.hex)).slice(0,10);
+      if(clean.length)palette=clean;
+    }
+    selected=palette[0].id;diameter=n;
+    if(window.__pendingLayerImport){layers=window.__pendingLayerImport.layers;activeLayer=window.__pendingLayerImport.activeLayer;window.__pendingLayerImport=null;}
+    else{layers=[{id:'layer-1',name:'Base',matrix}];activeLayer=0;}
+    build(n,layers[activeLayer].matrix||matrix);renderPalette();renderLayers();
+    status.textContent=`Imported ${n} × ${n} layout successfully.`;
+  }
+  function parseLayout(raw){
+    const trimmed=raw.trim();if(!trimmed)throw new Error('The file is empty.');
+    if(trimmed.startsWith('{')){
+      const obj=JSON.parse(trimmed);
+      if(!Number.isInteger(obj.diameter)||!Array.isArray(obj.colors))throw new Error('Unrecognized JSON layout.');
+      const n=obj.diameter;if(n<3||n>101||obj.colors.length!==n)throw new Error('Invalid layout dimensions.');
+      let importedPalette=null;
+      if(Array.isArray(obj.palette)){
+        importedPalette=obj.palette.filter(c=>c&&typeof c.id==='string'&&typeof c.name==='string'&&hexOK(c.hex)).slice(0,10);
+      }
+      const validIds=new Set((importedPalette||palette).map(c=>c.id));
+      const cleanMatrix=colors=>colors.map(row=>{
+        if(!Array.isArray(row)||row.length!==n)throw new Error('Invalid row width.');
+        return row.map(v=>validIds.has(v)?v:null);
+      });
+      if(Array.isArray(obj.layers)&&obj.layers.length){
+        const importedLayers=obj.layers.slice(0,40).map((l,i)=>({id:'import-'+i,name:String(l.name||`Layer ${i+1}`).slice(0,24),matrix:cleanMatrix(l.colors||l.matrix)}));
+        return {n,matrix:importedLayers[Math.min(obj.activeLayer||0,importedLayers.length-1)].matrix,palette:importedPalette,layers:importedLayers,activeLayer:Math.min(obj.activeLayer||0,importedLayers.length-1)};
+      }
+      const matrix=cleanMatrix(obj.colors);
+      return {n,matrix,palette:importedPalette,layers:null,activeLayer:0};
+    }
+    const normalized=trimmed.replaceAll("\\r\\n",'\n').replaceAll("\\n",'\n').replaceAll("\\r",'').replaceAll("\\t",'\t').replace(/\r\n/g,'\n').replace(/\r/g,'');
+    const lines=normalized.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+    const dataLines=lines.filter(line=>{const t=line.split(/[\s,]+/);return t.length>=3&&t.every(v=>['G','B','W','.','-'].includes(v.toUpperCase()));});
+    if(!dataLines.length)throw new Error('No block rows found. Import a previous TXT layout or a JSON export.');
+    const parsed=dataLines.map(line=>line.split(/[\s,]+/).map(t=>t.toUpperCase())),n=parsed.length;
+    if(n<3||n>101||parsed.some(row=>row.length!==n))throw new Error('Expected a square grid from 3×3 to 101×101.');
+    const legacy={G:'green',B:'brown',W:'white'};
+    return {n,matrix:parsed.map(row=>row.map(t=>legacy[t]||null)),palette:null};
+  }
+  function importRaw(raw){
+    try{const r=parseLayout(raw);window.__pendingLayerImport=r.layers?{layers:r.layers,activeLayer:r.activeLayer}:null;applyMatrix(r.matrix,r.n,r.palette);}
+    catch(err){status.textContent='Import failed: '+err.message;}
+  }
+  byId('resize').addEventListener('click',()=>{
+    const n=Math.floor(Number(diameterInput.value));
+    if(!Number.isFinite(n)||n<3||n>101){status.textContent='Choose a diameter from 3 to 101.';return;}
+    diameter=n;layers.forEach(l=>l.matrix=null);build(n,null);renderLayers();status.textContent=`Created a new ${n} × ${n} circle across all layers.`;
+  });
+  diameterInput.addEventListener('keydown',e=>{if(e.key==='Enter')byId('resize').click();});
+  byId('reset').addEventListener('click',()=>{build(diameter);saveActiveLayer();renderLayers();status.textContent='Current layer reset to default.';});
+  byId('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(exportJSON());status.textContent='JSON layout copied.';}catch{status.textContent='Clipboard access blocked. Use Export layout.';}});
+  byId('download').addEventListener('click',()=>{
+    const blob=new Blob([exportJSON()],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download=`minecraft-circle-${diameter}x${diameter}.json`;a.click();URL.revokeObjectURL(url);status.textContent='JSON layout exported.';
+  });
+  byId('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(f)importRaw(await f.text());e.target.value='';});
+  byId('pasteButton').addEventListener('click',()=>importRaw(byId('pasteImport').value));
+  byId('newPicker').addEventListener('input',e=>byId('newHex').value=e.target.value);
+  byId('newHex').addEventListener('input',e=>{if(hexOK(e.target.value))byId('newPicker').value=e.target.value;});
+  byId('addColor').addEventListener('click',()=>addColor(byId('newName').value,byId('newHex').value));
+  byId('addLayer').addEventListener('click',addLayer);
+  byId('duplicateLayer').addEventListener('click',duplicateLayer);
+  byId('renameLayer').addEventListener('click',renameLayer);
+  byId('removeLayer').addEventListener('click',removeLayer);
+  byId('railReset')?.addEventListener('click',()=>byId('reset').click());
+  byId('railExport')?.addEventListener('click',()=>byId('download').click());
+  function renderCalculator(){
+    const raw=Number(byId('calcDiameter').value);
+    const n=Math.max(3,Math.min(101,Number.isFinite(raw)?Math.round(raw):10));
+    byId('calcDiameter').value=n;
+    byId('calcCircleSize').textContent=`${n} × ${n}`;
+    const box=byId('calcTotals');box.innerHTML='';
+    let total=0,selectedTotal=0,selectedRows=0;
+    const counts=[];
+    for(let y=0;y<n;y++){
+      let count=0;
+      for(let x=0;x<n;x++)if(inCircle(x,y,n))count++;
+      counts.push(count);total+=count;
+    }
+    counts.forEach((count,y)=>{
+      const item=document.createElement('label');item.className='calc-row-check';
+      const check=document.createElement('input');check.type='checkbox';check.checked=false;check.setAttribute('aria-label',`Include row ${y+1}`);
+      const row=document.createElement('span');row.textContent=`ROW ${y+1}`;
+      const value=document.createElement('strong');value.textContent=String(count);
+      check.addEventListener('change',()=>{if(check.checked){selectedTotal+=count;selectedRows++;}else{selectedTotal-=count;selectedRows--;}updateSummary();});
+      item.append(check,row,value);box.append(item);
+    });
+    function updateSummary(){byId('calcSummary').innerHTML=`<div class="stat"><strong>${selectedTotal}</strong><span>Selected blocks</span></div><div class="stat"><strong>${selectedRows} / ${n}</strong><span>Selected rows</span></div><div class="stat"><strong>${total}</strong><span>Circle total</span></div>`;}
+    updateSummary();
+    byId('calcNote').textContent=`Rows start unchecked. Check the rows you want to include. Each number is the block count for that row of one ${n} × ${n} circle.`;
+    byId('calcSelectAll').onclick=()=>{box.querySelectorAll('input').forEach(c=>c.checked=true);selectedTotal=total;selectedRows=n;updateSummary();};
+    byId('calcSelectNone').onclick=()=>{box.querySelectorAll('input').forEach(c=>c.checked=false);selectedTotal=0;selectedRows=0;updateSummary();};
+  }
+  function showAppTab(tab){const calc=tab==='calculator';document.body.classList.toggle('calculator-mode',calc);byId('builderTab').classList.toggle('active',!calc);byId('calculatorTab').classList.toggle('active',calc);if(calc)renderCalculator();}
+  byId('builderTab').addEventListener('click',()=>showAppTab('builder'));
+  byId('calculatorTab').addEventListener('click',()=>showAppTab('calculator'));
+  byId('calcRecalculate').addEventListener('click',renderCalculator);
+  byId('calcDiameter').addEventListener('change',renderCalculator);
+  renderCalculator();
+  renderPresets();build(31);renderPalette();renderLayers();window.addEventListener('resize',drawMockup);status.textContent='Fresh 31 × 31 circle ready. Your original three colors are available; add up to 7 more.';
+})();
+</script>
+</body>
+</html>
