@@ -3,7 +3,6 @@
   <h1>CIRCRAFT</h1>
   <p><strong>Block-by-block building tool</strong></p>
   <p>Plan circular builds. Design layers. Count every block.</p>
-  <img src="assets/poster.png" alt="Circraft — circular grid builder and layer preview" width="300">
 </div>
 
 ## About
